@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-ja="Android ビルドガイド — Spooky Pop Private Server" data-en="Android Build Guide — Spooky Pop Private Server">Android ビルドガイド — Spooky Pop Private Server</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@300;400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0c0e14;
+    --surface:   #13161f;
+    --border:    #1e2330;
+    --accent:    #4fffb0;
+    --accent2:   #7c6aff;
+    --text:      #d4dbe8;
+    --muted:     #5a6580;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Space Grotesk', sans-serif;
+    --serif:     'Fraunces', serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: .4;
+  }
+
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 6rem 2rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 900px; height: 900px;
+    background: radial-gradient(ellipse at center,
+      rgba(76,255,176,.12) 0%,
+      rgba(124,106,255,.07) 40%,
+      transparent 70%);
+    pointer-events: none;
+    animation: pulse 6s ease-in-out infinite alternate;
+  }
+  @keyframes pulse {
+    from { transform: translateX(-50%) scale(1); opacity: .8; }
+    to   { transform: translateX(-50%) scale(1.1); opacity: 1; }
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 0%, transparent 70%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 0%, transparent 70%);
+    opacity: .35;
+  }
+
+  .hero-eyebrow {
+    position: relative;
+    font-family: var(--mono); font-size: .75rem;
+    letter-spacing: .15em; color: var(--accent);
+    text-transform: uppercase; margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: .75rem;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: inline-block; width: 2rem; height: 1px; background: var(--accent);
+  }
+
+  .hero-title {
+    position: relative;
+    font-family: var(--serif);
+    font-size: clamp(2.4rem, 7vw, 5.5rem);
+    font-weight: 700; line-height: 1.05; letter-spacing: -.02em;
+    color: #fff; max-width: 18ch; margin-bottom: 1.5rem;
+  }
+  .hero-title em { font-style: italic; color: var(--accent); }
+
+  .hero-sub {
+    position: relative; color: var(--muted);
+    max-width: 52ch; font-size: 1.05rem; margin-bottom: 2.5rem;
+  }
+
+  .hero-meta {
+    position: relative;
+    display: flex; gap: 2rem; flex-wrap: wrap;
+    font-family: var(--mono); font-size: .75rem; color: var(--muted);
+    border-top: 1px solid var(--border); padding-top: 1.5rem;
+  }
+  .hero-meta span { color: var(--text); margin-left: .3em; }
+
+  /* lang toggle */
+  .lang-toggle {
+    position: fixed; top: 1.2rem; right: 1.5rem; z-index: 200;
+    display: flex; gap: .35rem;
+  }
+  .lang-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); font-family: var(--mono); font-size: .7rem;
+    padding: .3rem .75rem; border-radius: 4px; cursor: pointer;
+    letter-spacing: .08em; transition: all .15s;
+  }
+  .lang-btn:hover { color: var(--text); border-color: var(--muted); }
+  .lang-btn.active { color: var(--accent); border-color: var(--accent); background: rgba(76,255,176,.07); }
+
+  .container { max-width: 780px; margin: 0 auto; padding: 0 2rem; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin: 4rem 0 1.5rem;
+  }
+  .section-num { font-family: var(--mono); font-size: .7rem; color: var(--accent); letter-spacing: .1em; flex-shrink: 0; }
+  .section-title { font-family: var(--serif); font-size: 1.5rem; font-weight: 700; color: #fff; line-height: 1.2; }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+
+  .step {
+    position: relative; margin: 2rem 0;
+    padding: 1.5rem 1.5rem 1.5rem 4rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; transition: border-color .2s;
+  }
+  .step:hover { border-color: rgba(76,255,176,.25); }
+  .step-num { position: absolute; left: 1.25rem; top: 1.4rem; font-family: var(--mono); font-size: .7rem; color: var(--accent); font-weight: 700; }
+  .step-title { font-family: var(--sans); font-weight: 600; font-size: .95rem; color: #fff; margin-bottom: .6rem; }
+  .step-body { color: var(--text); font-size: .9rem; line-height: 1.7; }
+
+  .code-block {
+    position: relative; margin: 1.2rem 0;
+    background: #080a10;
+    border: 1px solid var(--border); border-left: 3px solid var(--accent2);
+    border-radius: 6px; overflow: hidden;
+  }
+  .code-block.highlight { border-left-color: var(--accent); }
+
+  .code-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .55rem 1rem;
+    background: rgba(255,255,255,.03); border-bottom: 1px solid var(--border);
+    font-family: var(--mono); font-size: .7rem; color: var(--muted);
+  }
+
+  pre {
+    padding: 1.1rem; overflow-x: auto;
+    font-family: var(--mono); font-size: .8rem; line-height: 1.65; color: #c9d1e0;
+  }
+
+  .copy-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); font-family: var(--mono); font-size: .65rem;
+    padding: .25rem .65rem; border-radius: 4px; cursor: pointer;
+    letter-spacing: .05em; transition: all .15s; flex-shrink: 0;
+  }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .copy-btn.copied { color: var(--accent); border-color: var(--accent); }
+
+  .callout {
+    margin: 1.5rem 0; padding: 1rem 1.2rem;
+    border-left: 3px solid var(--accent2);
+    background: rgba(124,106,255,.06);
+    border-radius: 0 6px 6px 0;
+    font-size: .9rem; color: var(--text);
+  }
+  .callout strong { color: var(--accent2); }
+  .callout.warn { border-left-color: #ffb44a; background: rgba(255,180,74,.06); }
+  .callout.warn strong { color: #ffb44a; }
+
+  .chip-list { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+  .chip {
+    font-family: var(--mono); font-size: .72rem;
+    padding: .2rem .7rem;
+    background: rgba(76,255,176,.07); border: 1px solid rgba(76,255,176,.2);
+    border-radius: 20px; color: var(--accent); letter-spacing: .03em;
+  }
+
+  footer {
+    margin-top: 6rem; padding: 2.5rem 2rem;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-family: var(--mono); font-size: .72rem; color: var(--muted);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  #progress {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform-origin: left; transform: scaleX(0);
+    z-index: 100; transition: transform .05s linear;
+  }
+
+  .kw { color: #7c6aff; }
+  .str { color: #4fffb0; }
+  .cm { color: #3d4d68; font-style: italic; }
+  .fn { color: #ffb44a; }
+  .op { color: #8899bb; }
+  .var { color: #c9d1e0; }
+
+  /* i18n */
+  [data-lang] { display: none; }
+  .lang-ja [data-lang="ja"],
+  .lang-en [data-lang="en"] { display: revert; }
+  /* inline spans */
+  span[data-lang] { display: none; }
+  .lang-ja span[data-lang="ja"],
+  .lang-en span[data-lang="en"] { display: inline; }
+</style>
+</head>
+<body class="lang-ja">
+
+<div id="progress"></div>
+
+<div class="lang-toggle">
+  <button class="lang-btn active" id="btn-ja" onclick="setLang('ja')">JA</button>
+  <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+</div>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-grid"></div>
+  <div class="container" style="position:relative">
+    <p class="hero-eyebrow">Build Guide · Android · arm64-v8a</p>
+    <h1 class="hero-title">Spooky Pop<br><em>Private Server</em><br>Build Log</h1>
+    <p class="hero-sub">
+      <span data-lang="ja">M1 MacBook (Apple Silicon) 上で Android Studio + NDK + CMake を使い、arm64 ネイティブライブラリをゼロからクロスコンパイルする完全手順。</span>
+      <span data-lang="en">A complete walkthrough for cross-compiling arm64 native libraries from scratch on an M1 MacBook using Android Studio, NDK, and CMake.</span>
+    </p>
+    <div class="hero-meta">
+      <span data-lang="ja">Platform: <span>M1 MacBook (Apple Silicon / arm64)</span></span>
+      <span data-lang="en">Platform: <span>M1 MacBook (Apple Silicon / arm64)</span></span>
+      &nbsp;·&nbsp;
+      <span data-lang="ja">Target: <span>Android arm64-v8a (API 24)</span></span>
+      <span data-lang="en">Target: <span>Android arm64-v8a (API 24)</span></span>
+      &nbsp;·&nbsp;
+      NDK: <span>30.0.14904198</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ BODY ══════════════ -->
+<main class="container" style="padding-bottom:4rem">
+
+  <!-- ─ STEP 1 ─ -->
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">
+      <span data-lang="ja">Android Studio のセットアップ</span>
+      <span data-lang="en">Android Studio Setup</span>
+    </h2>
+    <span class="section-line"></span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">01</span>
+    <p class="step-title">
+      <span data-lang="ja">Android Studio をダウンロード</span>
+      <span data-lang="en">Download Android Studio</span>
+    </p>
+    <p class="step-body">
+      <span data-lang="ja">公式サイト（<a href="https://developer.android.com/studio" style="color:var(--accent)">developer.android.com/studio</a>）からインストーラを取得し、通常どおりインストールする。</span>
+      <span data-lang="en">Grab the installer from <a href="https://developer.android.com/studio" style="color:var(--accent)">developer.android.com/studio</a> and install it normally.</span>
+    </p>
+  </div>
+
+  <div class="step">
+    <span class="step-num">02</span>
+    <p class="step-title">
+      <span data-lang="ja">SDK コンポーネントを追加インストール</span>
+      <span data-lang="en">Install SDK components</span>
+    </p>
+    <p class="step-body">
+      <span data-lang="ja">Android Studio を起動 → Welcome 画面の <strong style="color:#fff">More Actions</strong> → <strong style="color:#fff">SDK Manager</strong> を開く。<strong>SDK Tools</strong> タブで以下の 3 つにチェックを入れ <strong style="color:var(--accent)">Apply</strong>。</span>
+      <span data-lang="en">Open Android Studio, click <strong style="color:#fff">More Actions</strong> on the Welcome screen, then open <strong style="color:#fff">SDK Manager</strong>. Under the <strong>SDK Tools</strong> tab, check these three and hit <strong style="color:var(--accent)">Apply</strong>.</span>
+    </p>
+    <div class="chip-list">
+      <span class="chip">Android SDK Build-Tools</span>
+      <span class="chip">NDK (Side by side)</span>
+      <span class="chip">CMake</span>
+    </div>
+  </div>
+
+  <!-- ─ STEP 2 ─ -->
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">
+      <span data-lang="ja">リポジトリの取得と展開</span>
+      <span data-lang="en">Get the Repository</span>
+    </h2>
+    <span class="section-line"></span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">01</span>
+    <p class="step-title">
+      <span data-lang="ja">GitHub から ZIP をダウンロード</span>
+      <span data-lang="en">Download the ZIP from GitHub</span>
+    </p>
+    <p class="step-body">
+      <span data-lang="ja">対象リポジトリの GitHub ページ → <strong style="color:#fff">Code ▾ → Download ZIP</strong>。ダウンロードされた ZIP を任意の場所に展開する。</span>
+      <span data-lang="en">On the repo's GitHub page, click <strong style="color:#fff">Code ▾ → Download ZIP</strong>, then extract it wherever you like.</span>
+    </p>
+  </div>
+
+  <!-- ─ STEP 3 ─ -->
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">
+      <span data-lang="ja">外部ライブラリの準備</span>
+      <span data-lang="en">Prepare External Libraries</span>
+    </h2>
+    <span class="section-line"></span>
+  </div>
+
+  <div class="callout">
+    <strong><span data-lang="ja">注意：</span><span data-lang="en">Note:</span></strong>
+    <span data-lang="ja">以下のコマンドはすべて展開したリポジトリのルートディレクトリで実行すること。</span>
+    <span data-lang="en">Run all commands below from the root of the extracted repo.</span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">01</span>
+    <p class="step-title">
+      <span data-lang="ja">SQLite の amalgamation を配置</span>
+      <span data-lang="en">Set up SQLite amalgamation</span>
+    </p>
+    <div class="code-block highlight">
+      <div class="code-header">
+        <span>terminal — sqlite3 setup</span>
+        <button class="copy-btn" data-copy="mkdir -p extern/sqlite3
+cd extern/sqlite3
+curl -O https://www.sqlite.org/2024/sqlite-amalgamation-3450200.zip
+unzip sqlite-amalgamation-3450200.zip
+mv sqlite-amalgamation-3450200/sqlite3.c .
+mv sqlite-amalgamation-3450200/sqlite3.h .
+cd ../..">COPY</button>
+      </div>
+      <pre><span class="fn">mkdir</span> <span class="op">-p</span> extern/sqlite3
+<span class="fn">cd</span> extern/sqlite3
+<span class="fn">curl</span> <span class="op">-O</span> <span class="str">https://www.sqlite.org/2024/sqlite-amalgamation-3450200.zip</span>
+<span class="fn">unzip</span> sqlite-amalgamation-3450200.zip
+<span class="fn">mv</span> sqlite-amalgamation-3450200/sqlite3.c .
+<span class="fn">mv</span> sqlite-amalgamation-3450200/sqlite3.h .
+<span class="fn">cd</span> ../..</pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">02</span>
+    <p class="step-title">
+      <span data-lang="ja">Homebrew 依存ライブラリのインストール</span>
+      <span data-lang="en">Install Homebrew dependencies</span>
+    </p>
+    <div class="code-block">
+      <div class="code-header">
+        <span>terminal — brew</span>
+        <button class="copy-btn" data-copy="brew install bash
+brew install boost">COPY</button>
+      </div>
+      <pre><span class="fn">brew</span> install bash
+<span class="fn">brew</span> install boost</pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">03</span>
+    <p class="step-title">
+      <span data-lang="ja">dynarmic を git clone で取得</span>
+      <span data-lang="en">Clone dynarmic</span>
+    </p>
+    <p class="step-body">
+      <span data-lang="ja">まずプロジェクトルートに移動してから clone する。</span>
+      <span data-lang="en">Move into the project root first, then clone.</span>
+    </p>
+    <div class="code-block highlight">
+      <div class="code-header">
+        <span>terminal — clone dynarmic</span>
+        <button class="copy-btn" data-copy="cd ~/Downloads/SpookyPopEmulator-main
+git clone https://github.com/lioncash/dynarmic.git extern/dynarmic">COPY</button>
+      </div>
+      <pre><span class="fn">cd</span> ~/Downloads/SpookyPopEmulator-main
+<span class="fn">git</span> clone https://github.com/lioncash/dynarmic.git extern/dynarmic</pre>
+    </div>
+  </div>
+
+  <!-- ─ STEP 4 ─ -->
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">
+      <span data-lang="ja">ビルドスクリプトの修正</span>
+      <span data-lang="en">Patch the Build Script</span>
+    </h2>
+    <span class="section-line"></span>
+  </div>
+
+  <div class="callout warn">
+    <strong><span data-lang="ja">要注意：</span><span data-lang="en">Watch out:</span></strong>
+    <span data-lang="ja"><code style="font-family:var(--mono);font-size:.85em">set -u</code> が有効だと NDK 変数の unbound 参照でスクリプトが異常終了する。以下の sed で無効化する。</span>
+    <span data-lang="en"><code style="font-family:var(--mono);font-size:.85em">set -u</code> causes the script to crash on unbound NDK variables. The sed commands below disable it.</span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">01</span>
+    <p class="step-title">
+      <span data-lang="ja">build_android_arm64.sh の set -u を除去</span>
+      <span data-lang="en">Remove set -u from build_android_arm64.sh</span>
+    </p>
+    <div class="code-block highlight">
+      <div class="code-header">
+        <span>terminal — patch build script</span>
+        <button class="copy-btn" data-copy="sed -i '' 's/set -u//g' ./scripts/build_android_arm64.sh 2>/dev/null || true
+sed -i '' 's/set -eu/set -e/g' ./scripts/build_android_arm64.sh 2>/dev/null || true">COPY</button>
+      </div>
+      <pre><span class="fn">sed</span> <span class="op">-i</span> <span class="str">''</span> <span class="str">'s/set -u//g'</span> ./scripts/build_android_arm64.sh <span class="op">2>/dev/null</span> || <span class="kw">true</span>
+<span class="fn">sed</span> <span class="op">-i</span> <span class="str">''</span> <span class="str">'s/set -eu/set -e/g'</span> ./scripts/build_android_arm64.sh <span class="op">2>/dev/null</span> || <span class="kw">true</span></pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">02</span>
+    <p class="step-title">
+      <span data-lang="ja">環境変数のエクスポート</span>
+      <span data-lang="en">Export environment variables</span>
+    </p>
+    <div class="code-block">
+      <div class="code-header">
+        <span>terminal — env vars</span>
+        <button class="copy-btn" data-copy="export ANDROID_SDK_ROOT=$HOME/Library/Android/sdk
+export ANDROID_NDK_HOME=$(ls -d $HOME/Library/Android/sdk/ndk/* | tail -1)">COPY</button>
+      </div>
+      <pre><span class="kw">export</span> <span class="var">ANDROID_SDK_ROOT</span><span class="op">=</span>$HOME/Library/Android/sdk
+<span class="kw">export</span> <span class="var">ANDROID_NDK_HOME</span><span class="op">=</span>$(ls -d $HOME/Library/Android/sdk/ndk/* | <span class="fn">tail</span> -1)</pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">03</span>
+    <p class="step-title">
+      <span data-lang="ja">fmt — core.h の consteval パッチ</span>
+      <span data-lang="en">fmt — patch consteval in core.h</span>
+    </p>
+    <p class="step-body">
+      <span data-lang="ja">NDK の clang は <code style="font-family:var(--mono);font-size:.85em;color:var(--accent)">consteval</code> を完全サポートしていないため無効化する。</span>
+      <span data-lang="en">The NDK's clang doesn't fully support <code style="font-family:var(--mono);font-size:.85em;color:var(--accent)">consteval</code>, so we disable it.</span>
+    </p>
+    <div class="code-block">
+      <div class="code-header">
+        <span>terminal — core.h patch</span>
+        <button class="copy-btn" data-copy="sed -i '' 's/#define FMT_USE_CONSTEVAL 1/#define FMT_USE_CONSTEVAL 0/' extern/dynarmic/externals/fmt/include/fmt/core.h">COPY</button>
+      </div>
+      <pre><span class="fn">sed</span> <span class="op">-i</span> <span class="str">''</span> <span class="str">'s/#define FMT_USE_CONSTEVAL 1/#define FMT_USE_CONSTEVAL 0/'</span> \
+  extern/dynarmic/externals/fmt/include/fmt/core.h</pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">04</span>
+    <p class="step-title">
+      <span data-lang="ja">fmt — format.h の FMT_STRING パッチ（手動編集）</span>
+      <span data-lang="en">fmt — manually patch FMT_STRING in format.h</span>
+    </p>
+    <p class="step-body">
+      <span data-lang="ja">ファイルを開く：</span>
+      <span data-lang="en">Open the file:</span>
+      <br>
+      <code style="font-family:var(--mono);font-size:.82em;color:var(--accent);word-break:break-all">extern/dynarmic/externals/fmt/include/fmt/format.h</code>
+    </p>
+    <div class="callout" style="margin:.8rem 0">
+      <strong><span data-lang="ja">手順：</span><span data-lang="en">Steps:</span></strong>
+      <span data-lang="ja">ファイルを開いた状態で <kbd style="background:var(--border);padding:.1rem .4rem;border-radius:3px;font-family:var(--mono);font-size:.8em">⌘F</kbd> を押し、検索窓に以下を入力してエンター。1800〜1900行目付近でヒットする。</span>
+      <span data-lang="en">With the file open, press <kbd style="background:var(--border);padding:.1rem .4rem;border-radius:3px;font-family:var(--mono);font-size:.8em">⌘F</kbd> and paste the query below. The match should be somewhere around line 1800–1900.</span>
+    </div>
+    <div class="code-block">
+      <div class="code-header">
+        <span data-lang="ja">検索キーワード</span><span data-lang="en">Search query</span>
+        <button class="copy-btn" data-copy="#define FMT_STRING(">COPY</button>
+      </div>
+      <pre><span class="kw">#define</span> <span class="fn">FMT_STRING</span>(</pre>
+    </div>
+    <p class="step-body" style="margin-top:.8rem">
+      <span data-lang="ja">見つかった以下の 1 行を：</span>
+      <span data-lang="en">Replace this line:</span>
+    </p>
+    <div class="code-block">
+      <div class="code-header">
+        <span data-lang="ja">format.h — 変更前</span><span data-lang="en">format.h — before</span>
+      </div>
+      <pre><span class="kw">#define</span> <span class="fn">FMT_STRING</span>(s) <span class="fn">FMT_STRING_IMPL</span>(s, fmt::detail::compile_string, )</pre>
+    </div>
+    <p class="step-body" style="margin:.8rem 0">
+      <span data-lang="ja">↓ 丸ごとこれに置き換えて <kbd style="background:var(--border);padding:.1rem .4rem;border-radius:3px;font-family:var(--mono);font-size:.8em">⌘S</kbd> 保存：</span>
+      <span data-lang="en">With this block, then save with <kbd style="background:var(--border);padding:.1rem .4rem;border-radius:3px;font-family:var(--mono);font-size:.8em">⌘S</kbd>:</span>
+    </p>
+    <div class="code-block highlight">
+      <div class="code-header">
+        <span data-lang="ja">format.h — 変更後</span><span data-lang="en">format.h — after</span>
+        <button class="copy-btn" data-copy="#if defined(FMT_STRING)
+#  undef FMT_STRING
+#endif
+#define FMT_STRING(s) s">COPY</button>
+      </div>
+      <pre><span class="kw">#if</span> defined(<span class="fn">FMT_STRING</span>)
+<span class="kw">#  undef</span> <span class="fn">FMT_STRING</span>
+<span class="kw">#endif</span>
+<span class="kw">#define</span> <span class="fn">FMT_STRING</span>(s) s</pre>
+    </div>
+  </div>
+
+  <!-- ─ STEP 5 ─ -->
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2 class="section-title">
+      <span data-lang="ja">CMake ビルド実行</span>
+      <span data-lang="en">Run the CMake Build</span>
+    </h2>
+    <span class="section-line"></span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">01</span>
+    <p class="step-title">
+      <span data-lang="ja">ビルドディレクトリをクリーンして cmake 実行</span>
+      <span data-lang="en">Clean build dir and run cmake</span>
+    </p>
+    <div class="code-block highlight">
+      <div class="code-header">
+        <span>terminal — cmake build</span>
+        <button class="copy-btn" data-copy="rm -rf build-android-arm64
+/opt/homebrew/bin/bash -c '
+export ANDROID_SDK_ROOT=$HOME/Library/Android/sdk
+cmake -S . -B build-android-arm64 \
+  -DCMAKE_TOOLCHAIN_FILE="$HOME/Library/Android/sdk/ndk/30.0.14904198/build/cmake/android.toolchain.cmake" \
+  -DANDROID_ABI=arm64-v8a \
+  -DANDROID_PLATFORM=android-24 \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DBoost_INCLUDE_DIR=/opt/homebrew/include
+cmake --build build-android-arm64 -j$(sysctl -n hw.ncpu)
+'">COPY</button>
+      </div>
+      <pre><span class="fn">rm</span> <span class="op">-rf</span> build-android-arm64
+<span class="op">/opt/homebrew/bin/bash</span> <span class="op">-c</span> <span class="str">'
+export ANDROID_SDK_ROOT=$HOME/Library/Android/sdk
+cmake -S . -B build-android-arm64 \
+  -DCMAKE_TOOLCHAIN_FILE="$HOME/Library/Android/sdk/ndk/30.0.14904198/build/cmake/android.toolchain.cmake" \
+  -DANDROID_ABI=arm64-v8a \
+  -DANDROID_PLATFORM=android-24 \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DBoost_INCLUDE_DIR=/opt/homebrew/include
+cmake --build build-android-arm64 -j$(sysctl -n hw.ncpu)
+'</span></pre>
+    </div>
+    <div class="callout" style="margin-top:.8rem">
+      <strong><span data-lang="ja">ヒント：</span><span data-lang="en">Tip:</span></strong>
+      <span data-lang="ja"><code style="font-family:var(--mono);font-size:.85em">$(sysctl -n hw.ncpu)</code> で論理コア数を自動取得し並列ビルドする。M1 MacBook では体感 2〜3 分で完了する。arm64 ネイティブなのでビルドが速い。</span>
+      <span data-lang="en"><code style="font-family:var(--mono);font-size:.85em">$(sysctl -n hw.ncpu)</code> auto-detects your core count for a parallel build. On the M1 it finishes in about 2–3 minutes since we're building native arm64.</span>
+    </div>
+  </div>
+
+  <!-- ─ STEP 6 ─ -->
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2 class="section-title">
+      <span data-lang="ja">app/build.gradle の編集</span>
+      <span data-lang="en">Edit app/build.gradle</span>
+    </h2>
+    <span class="section-line"></span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">01</span>
+    <p class="step-title">
+      <span data-lang="ja">app/build.gradle を以下の内容に置き換え</span>
+      <span data-lang="en">Replace app/build.gradle with the content below</span>
+    </p>
+    <div class="code-block">
+      <div class="code-header">
+        <span>app/build.gradle</span>
+        <button class="copy-btn" data-copy='plugins {
+    id "com.android.application"
+}
+def stagedAssetsDir = file("$buildDir/generated/assets/clash")
+tasks.register("stageClashAssets", Sync) {
+    into stagedAssetsDir
+    from("../external/Spooky Pop") {
+        into "binary"
+    }
+    from("../external/res") {
+        exclude "**/.DS_Store"
+    }
+}
+android {
+    namespace "com.supercell.phoenix"
+    compileSdk 24
+    ndkVersion "30.0.14904198"
+    defaultConfig {
+        applicationId "com.supercell.phoenix"
+        minSdk 24
+        targetSdk 24
+        versionCode 1
+        versionName "0.2.10"
+        ndk {
+            abiFilters "arm64-v8a"
+        }
+        externalNativeBuild {
+            cmake {
+                arguments "-DANDROID_STL=c++_shared", "-DBoost_INCLUDE_DIR=/opt/homebrew/include"
+            }
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path file("../CMakeLists.txt")
+        }
+    }
+    sourceSets {
+        main {
+            assets.srcDirs = [stagedAssetsDir]
+        }
+    }
+}
+tasks.named("preBuild") {
+    dependsOn("stageClashAssets")
+}'>COPY</button>
+      </div>
+      <pre><span class="fn">plugins</span> {
+    <span class="fn">id</span> <span class="str">"com.android.application"</span>
+}
+<span class="kw">def</span> <span class="var">stagedAssetsDir</span> <span class="op">=</span> <span class="fn">file</span>(<span class="str">"$buildDir/generated/assets/clash"</span>)
+<span class="fn">tasks.register</span>(<span class="str">"stageClashAssets"</span>, Sync) {
+    <span class="kw">into</span> stagedAssetsDir
+    <span class="kw">from</span>(<span class="str">"../external/Spooky Pop"</span>) {
+        <span class="kw">into</span> <span class="str">"binary"</span>
+    }
+    <span class="kw">from</span>(<span class="str">"../external/res"</span>) {
+        <span class="fn">exclude</span> <span class="str">"**/.DS_Store"</span>
+    }
+}
+<span class="fn">android</span> {
+    namespace <span class="str">"com.supercell.phoenix"</span>
+    compileSdk <span class="str">24</span>
+    ndkVersion <span class="str">"30.0.14904198"</span>
+    <span class="fn">defaultConfig</span> {
+        applicationId <span class="str">"com.supercell.phoenix"</span>
+        minSdk <span class="str">24</span>
+        targetSdk <span class="str">24</span>
+        versionCode <span class="str">1</span>
+        versionName <span class="str">"0.2.10"</span>
+        <span class="fn">ndk</span> {
+            abiFilters <span class="str">"arm64-v8a"</span>
+        }
+        <span class="fn">externalNativeBuild</span> {
+            <span class="fn">cmake</span> {
+                arguments <span class="str">"-DANDROID_STL=c++_shared"</span>, <span class="str">"-DBoost_INCLUDE_DIR=/opt/homebrew/include"</span>
+            }
+        }
+    }
+    <span class="fn">externalNativeBuild</span> {
+        <span class="fn">cmake</span> {
+            <span class="kw">path</span> <span class="fn">file</span>(<span class="str">"../CMakeLists.txt"</span>)
+        }
+    }
+    <span class="fn">sourceSets</span> {
+        <span class="fn">main</span> {
+            <span class="cm">// APK layout:</span>
+            <span class="cm">//   assets/binary/Spooky Pop</span>
+            <span class="cm">//   assets/fingerprint.json</span>
+            <span class="cm">//   assets/csv/*</span>
+            assets.srcDirs <span class="op">=</span> [stagedAssetsDir]
+        }
+    }
+}
+<span class="fn">tasks.named</span>(<span class="str">"preBuild"</span>) {
+    <span class="fn">dependsOn</span>(<span class="str">"stageClashAssets"</span>)
+}</pre>
+    </div>
+  </div>
+
+  <!-- ─ STEP 7 ─ -->
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <h2 class="section-title">
+      <span data-lang="ja">APK のビルドと転送</span>
+      <span data-lang="en">Build and Deploy the APK</span>
+    </h2>
+    <span class="section-line"></span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">01</span>
+    <p class="step-title">
+      <span data-lang="ja">Gradle でデバッグ APK をビルド</span>
+      <span data-lang="en">Run the Gradle debug build</span>
+    </p>
+    <p class="step-body">
+      <span data-lang="ja">プロジェクトルートで以下を実行。</span>
+      <span data-lang="en">Run this from the project root.</span>
+    </p>
+    <div class="code-block highlight">
+      <div class="code-header">
+        <span>terminal — assemble</span>
+        <button class="copy-btn" data-copy="gradle :app:assembleDebug">COPY</button>
+      </div>
+      <pre><span class="fn">gradle</span> :app:assembleDebug</pre>
+    </div>
+    <div class="callout" style="margin-top:.8rem">
+      <strong>BUILD SUCCESSFUL</strong>
+      <span data-lang="ja"> と表示されれば成功。</span>
+      <span data-lang="en"> means you're good to go.</span>
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">02</span>
+    <p class="step-title">
+      <span data-lang="ja">生成された APK を確認</span>
+      <span data-lang="en">Find the output APK</span>
+    </p>
+    <p class="step-body">
+      <span data-lang="ja">以下のパスに <code style="font-family:var(--mono);font-size:.85em;color:var(--accent)">app-debug.apk</code> が生成される。</span>
+      <span data-lang="en"><code style="font-family:var(--mono);font-size:.85em;color:var(--accent)">app-debug.apk</code> will be sitting at this path.</span>
+    </p>
+    <div class="code-block">
+      <div class="code-header">
+        <span>output path</span>
+        <button class="copy-btn" data-copy="/Users/user/Downloads/SpookyPopEmulator-main/app/build/outputs/apk/debug/app-debug.apk">COPY</button>
+      </div>
+      <pre><span class="str">/Users/user/Downloads/SpookyPopEmulator-main/</span>
+  app/build/outputs/apk/debug/<span class="fn">app-debug.apk</span></pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">03</span>
+    <p class="step-title">
+      <span data-lang="ja">Android デバイスに転送して完成！</span>
+      <span data-lang="en">Transfer to your Android device and you're done!</span>
+    </p>
+    <p class="step-body">
+      <span data-lang="ja">USB・AirDrop・任意の手段でデバイスに転送し、インストールすれば完了。</span>
+      <span data-lang="en">Send it to your device via USB, AirDrop, or whatever works, then install it.</span>
+    </p>
+    <div class="callout warn" style="margin-top:.9rem">
+      <strong>💡 Tip:</strong>
+      <span data-lang="ja"> 初回起動には <strong style="color:#fff">約30秒</strong> かかります。画面が真っ暗でもクラッシュではないので、そのまま待ってください。</span>
+      <span data-lang="en"> First launch takes about <strong style="color:#fff">30 seconds</strong>. A black screen is normal, just wait it out.</span>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>
+    <span data-lang="ja">Build Log · Spooky Pop · Android arm64-v8a · NDK 30.0.14904198<br><a href="#">↑ トップへ戻る</a></span>
+    <span data-lang="en">Build Log · Spooky Pop · Android arm64-v8a · NDK 30.0.14904198<br><a href="#">↑ Back to top</a></span>
+  </p>
+</footer>
+
+<script>
+// ── Scroll progress bar ──
+const bar = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+  const s = document.documentElement;
+  const pct = s.scrollTop / (s.scrollHeight - s.clientHeight);
+  bar.style.transform = `scaleX(${pct})`;
+}, { passive: true });
+
+// ── Copy buttons ──
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.dataset.copy;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '✓ COPIED';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'COPY';
+        btn.classList.remove('copied');
+      }, 1800);
+    } catch {
+      btn.textContent = 'ERR';
+    }
+  });
+});
+
+// ── Language detection & toggle ──
+function setLang(lang) {
+  document.body.className = 'lang-' + lang;
+  document.getElementById('btn-ja').classList.toggle('active', lang === 'ja');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  const t = document.querySelector('title');
+  if (t) t.textContent = t.dataset[lang] || t.textContent;
+}
+
+// Auto-detect on load
+(function() {
+  const nav = navigator.language || navigator.userLanguage || 'ja';
+  const lang = nav.toLowerCase().startsWith('ja') ? 'ja' : 'en';
+  setLang(lang);
+})();
+</script>
+</body>
+</html>
